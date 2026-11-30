@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HisaabJodo — Free Finance Tools</title>
+<meta name="description" content="Calculate EMI, SIP, FD, GST, tax and more — free, fast, no signup.">
+<style>
+  :root {
+    /* Light Theme */
+    --bg: #f8fafc; 
+    --surface: #ffffff; 
+    --surface-2: #f1f5f9; 
+    --ink: #0f172a;
+    --ink-soft: #334155; 
+    --muted: #64748b; 
+    --line: #e2e8f0; 
+    --accent: #0b6b53;
+    --accent-hover: #095a46; 
+    --accent-soft: #e6f2ee; 
+    --amber: #d97706;
+    --amber-soft: #fef3c7; 
+    --danger: #b42318; 
+    --radius: 12px; 
+    --radius-sm: 8px;
+    --shadow-sm: 0 1px 2px rgba(15,23,42,.05);
+    --shadow: 0 4px 6px -1px rgba(15,23,42,.05), 0 2px 4px -2px rgba(15,23,42,.05);
+    --shadow-lg: 0 10px 15px -3px rgba(15,23,42,.1), 0 4px 6px -4px rgba(15,23,42,.1);
+  }
+  
+  html.dark {
+    /* Dark Theme */
+    --bg: #0b1220; 
+    --surface: #111a2e; 
+    --surface-2: #16203a; 
+    --ink: #e6edf7;
+    --ink-soft: #c7d2e3; 
+    --muted: #8a95ab; 
+    --line: #1e2a44; 
+    --accent: #2dd4bf;
+    --accent-hover: #5eead4; 
+    --accent-soft: #0f2e2a; 
+    --amber: #fbbf24; 
+    --amber-soft: #3a2a08;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.3);
+    --shadow: 0 4px 6px -1px rgba(0,0,0,.3), 0 2px 4px -2px rgba(0,0,0,.3);
+    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,.4), 0 4px 6px -4px rgba(0,0,0,.4);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; -webkit-font-smoothing: antialiased; transition: background .2s, color .2s; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; }
+
+  /* Header */
+  .hj-header { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 100; }
+  .hj-header-inner { max-width: 1200px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 24px; }
+  .hj-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; color: var(--ink); white-space: nowrap; }
+  .hj-brand:hover { text-decoration: none; }
+  .hj-brand-mark { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--amber)); display: grid; place-items: center; color: #fff; font-size: 16px; font-weight: 900; box-shadow: var(--shadow-sm); }
+  
+  .hj-search { flex: 1; max-width: 400px; position: relative; display: none; }
+  @media(min-width: 768px) { .hj-search { display: block; } }
+  .hj-search input { width: 100%; padding: 10px 14px 10px 38px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink); font-size: 14px; font-family: inherit; transition: all .2s; }
+  .hj-search input:focus { outline: none; border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .hj-search::before { content: "🔍"; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; opacity: .5; pointer-events: none; }
+  
+  .hj-header-actions { margin-left: auto; display: flex; gap: 12px; align-items: center; }
+  .hj-icon-btn { width: 38px; height: 38px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: var(--radius-sm); cursor: pointer; font-size: 16px; display: grid; place-items: center; transition: all .2s; }
+  .hj-icon-btn:hover { background: var(--surface-2); border-color: var(--muted); }
+
+  /* Hero Section */
+  .hj-hero { text-align: center; padding: 40px 20px 20px; max-width: 800px; margin: 0 auto; }
+  .hj-hero h1 { font-size: 32px; font-weight: 800; margin: 0 0 12px; letter-spacing: -0.02em; }
+  .hj-hero p { font-size: 16px; color: var(--muted); margin: 0 0 24px; }
+  .hj-hero-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #fff; padding: 12px 24px; border-radius: 30px; font-weight: 600; font-size: 15px; text-decoration: none; transition: all .2s; }
+  .hj-hero-btn:hover { background: var(--accent-hover); text-decoration: none; transform: translateY(-1px); box-shadow: var(--shadow); }
+
+  /* Category Grid */
+  .hj-categories { max-width: 1200px; margin: 0 auto; padding: 20px; }
+  .hj-section-title { font-size: 18px; font-weight: 700; margin: 0 0 16px; color: var(--ink); }
+  .hj-cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .hj-cat-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; align-items: flex-start; gap: 12px; cursor: pointer; transition: all .2s; box-shadow: var(--shadow-sm); }
+  .hj-cat-card:hover { border-color: var(--accent); box-shadow: var(--shadow); transform: translateY(-2px); }
+  .hj-cat-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 20px; flex-shrink: 0; }
+  .hj-cat-info h3 { font-size: 15px; font-weight: 700; margin: 0 0 4px; color: var(--ink); }
+  .hj-cat-info p { font-size: 12px; color: var(--muted); margin: 0; }
+
+  /* Layout for Tools */
+  .hj-container { max-width: 1200px; margin: 0 auto; padding: 24px 20px 60px; display: grid; grid-template-columns: 260px 1fr; gap: 24px; align-items: start; }
+  .hj-sidebar { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; position: sticky; top: 80px; box-shadow: var(--shadow-sm); }
+  .hj-sidebar h3 { margin: 4px 6px 10px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .hj-tool-nav { display: flex; flex-direction: column; gap: 2px; max-height: 70vh; overflow-y: auto; }
+  .hj-tool-nav a { padding: 10px 12px; border-radius: 8px; color: var(--ink-soft); font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: all .15s; }
+  .hj-tool-nav a:hover { background: var(--surface-2); text-decoration: none; }
+  .hj-tool-nav a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .hj-tool-nav .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .4; }
+  
+  .hj-main { min-width: 0; }
+  .hj-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 30px; box-shadow: var(--shadow); display: none; }
+  .hj-panel.active { display: block; animation: fadeIn .3s ease-in-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  
+  .hj-panel h1 { font-size: 24px; margin: 0 0 8px; letter-spacing: -.01em; }
+  .hj-panel .lede { color: var(--muted); margin: 0 0 24px; font-size: 15px; }
+  
+  .hj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 4px; }
+  .hj-field { display: flex; flex-direction: column; gap: 6px; }
+  .hj-field.full { grid-column: 1 / -1; }
+  .hj-field label { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+  .hj-field input, .hj-field select { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: 15px; background: var(--surface-2); color: var(--ink); font-family: inherit; transition: all .15s; }
+  .hj-field input:focus, .hj-field select:focus { outline: none; border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px var(--accent-soft); }
+  
+  .hj-btn { margin-top: 20px; padding: 12px 24px; border: none; border-radius: var(--radius-sm); background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all .2s; }
+  .hj-btn:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: var(--shadow); }
+  .hj-btn.ghost { background: transparent; color: var(--ink-soft); border: 1px solid var(--line); margin-left: 8px; }
+  .hj-btn.ghost:hover { background: var(--surface-2); color: var(--ink); box-shadow: none; }
+  
+  .hj-result { margin-top: 24px; padding: 20px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line); display: none; }
+  .hj-result.show { display: block; animation: fadeIn .3s; }
+  .hj-result .row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: 15px; }
+  .hj-result .row:last-child { border-bottom: none; padding-bottom: 0; }
+  .hj-result .row strong { font-variant-numeric: tabular-nums; color: var(--ink); }
+  .hj-result .row strong.big { font-size: 20px; font-weight: 800; color: var(--accent); }
+  .hj-result-layout { display: grid; grid-template-columns: 1fr 280px; gap: 32px; align-items: center; }
+  
+  .hj-chart-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .hj-chart-wrap svg { width: 180px; height: 180px; }
+  .hj-legend { display: flex; flex-direction: column; gap: 8px; font-size: 13px; width: 100%; }
+  .hj-legend-item { display: flex; align-items: center; gap: 8px; }
+  .hj-legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .hj-legend-label { color: var(--muted); }
+  .hj-legend-value { font-weight: 600; color: var(--ink); margin-left: auto; font-variant-numeric: tabular-nums; }
+
+  /* Ads & Extras */
+  .hj-ad { max-width: 1200px; margin: 16px auto; padding: 0 20px; }
+  .hj-ad-box { background: var(--surface-2); border: 1px dashed var(--line); border-radius: var(--radius); min-height: 90px; display: grid; place-items: center; color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; overflow: hidden; }
+  .hj-ad-box img { max-width: 100%; display: block; }
+  
+  .hj-info-block { margin-top: 32px; border-top: 1px solid var(--line); padding-top: 24px; }
+  .hj-info-block h2 { font-size: 18px; margin: 0 0 10px; }
+  .hj-info-block p { color: var(--muted); font-size: 14px; line-height: 1.7; }
+  .hj-info-block details { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-top: 12px; background: var(--surface-2); }
+  .hj-info-block summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--ink); }
+
+  .hj-legal-modal { position: fixed; inset: 0; background: rgba(15,23,42,.6); backdrop-filter: blur(4px); display: none; place-items: center; z-index: 9999; padding: 20px; }
+  .hj-legal-modal.show { display: grid; }
+  .hj-legal-box { background: var(--surface); border-radius: var(--radius); width: 100%; max-width: 600px; padding: 30px; box-shadow: var(--shadow-lg); max-height: 85vh; overflow-y: auto; position: relative; }
+  .hj-legal-box h2 { margin-top: 0; }
+  .hj-close { position: absolute; top: 16px; right: 16px; background: var(--surface-2); border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; color: var(--ink-soft); display: grid; place-items: center; transition: all .2s; }
+  .hj-close:hover { background: var(--line); }
+
+  /* Footer */
+  .hj-footer { border-top: 1px solid var(--line); background: var(--surface); margin-top: 40px; }
+  .hj-footer-inner { max-width: 1200px; margin: 0 auto; padding: 40px 20px 30px; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 40px; }
+  .hj-footer h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink); margin: 0 0 16px; font-weight: 700; }
+  .hj-footer ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  .hj-footer ul a { font-size: 14px; color: var(--muted); cursor: pointer; transition: color .15s; }
+  .hj-footer ul a:hover { color: var(--accent); text-decoration: none; }
+  .hj-social { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+  .hj-social a { width: 38px; height: 38px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); display: grid; place-items: center; color: var(--ink-soft); transition: all .2s; }
+  .hj-social a:hover { background: var(--accent); color: #fff; border-color: var(--accent); text-decoration: none; transform: translateY(-2px); }
+  .hj-footer-bottom { border-top: 1px solid var(--line); max-width: 1200px; margin: 0 auto; padding: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--muted); }
+
+  @media (max-width: 860px) {
+    .hj-hero h1 { font-size: 26px; }
+    .hj-container { grid-template-columns: 1fr; }
+    .hj-sidebar { position: static; }
+    .hj-tool-nav { flex-direction: row; flex-wrap: wrap; max-height: none; }
+    .hj-tool-nav a { flex: 1 1 auto; justify-content: center; border: 1px solid var(--line); }
+    .hj-grid { grid-template-columns: 1fr; }
+    .hj-footer-inner { grid-template-columns: 1fr; gap: 24px; }
+    .hj-result-layout { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hj-header">
+  <div class="hj-header-inner">
+    <a href="/" class="hj-brand"><span class="hj-brand-mark" id="brandMark">H</span><span id="siteNameTxt">HisaabJodo</span></a>
+    <div class="hj-search"><input type="text" id="toolSearch" placeholder="Search calculators..." onkeyup="filterTools()"></div>
+    <div class="hj-header-actions">
+      <button class="hj-icon-btn" onclick="toggleDark()" title="Toggle Dark Mode" id="themeToggle">🌙</button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO SECTION -->
+<div class="hj-hero">
+  <h1>Free Online Finance Calculators</h1>
+  <p>Fast, accurate, and easy-to-use tools for EMI, SIP, Tax, GST, and more. No sign-up required.</p>
+  <a href="#tools" class="hj-hero-btn" onclick="document.getElementById('tools').scrollIntoView({behavior:'smooth'})">Explore 17+ Calculators ↓</a>
+</div>
+
+<div class="hj-ad"><div class="hj-ad-box" id="topAd">Advertisement — Top Banner</div></div>
+
+<!-- CATEGORY GRID (Like Reference) -->
+<div class="hj-categories">
+  <h2 class="hj-section-title">Popular Calculators</h2>
+  <div class="hj-cat-grid">
+    <div class="hj-cat-card" onclick="activateTool('emi'); scrollToTools()">
+      <div class="hj-cat-icon">🏦</div>
+      <div class="hj-cat-info"><h3>EMI Calculator</h3><p>Loans & Mortgages</p></div>
+    </div>
+    <div class="hj-cat-card" onclick="activateTool('sip'); scrollToTools()">
+      <div class="hj-cat-icon">📈</div>
+      <div class="hj-cat-info"><h3>SIP Calculator</h3><p>Mutual Funds</p></div>
+    </div>
+    <div class="hj-cat-card" onclick="activateTool('tax'); scrollToTools()">
+      <div class="hj-cat-icon">📊</div>
+      <div class="hj-cat-info"><h3>Income Tax</h3><p>New Regime</p></div>
+    </div>
+    <div class="hj-cat-card" onclick="activateTool('gst'); scrollToTools()">
+      <div class="hj-cat-icon">🧾</div>
+      <div class="hj-cat-info"><h3>GST Calculator</h3><p>Tax & Billing</p></div>
+    </div>
+    <div class="hj-cat-card" onclick="activateTool('fd'); scrollToTools()">
+      <div class="hj-cat-icon">🏦</div>
+      <div class="hj-cat-info"><h3>FD Calculator</h3><p>Fixed Deposits</p></div>
+    </div>
+    <div class="hj-cat-card" onclick="activateTool('percentage'); scrollToTools()">
+      <div class="hj-cat-icon">%</div>
+      <div class="hj-cat-info"><h3>Percentage</h3><p>Basic Math</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN TOOLS SECTION -->
+<div class="hj-container" id="tools">
+  <aside class="hj-sidebar">
+    <h3>All Finance Tools</h3>
+    <nav class="hj-tool-nav" id="toolNav">
+      <a data-slug="emi" class="active" onclick="activateTool('emi')"><span class="dot"></span> EMI Calculator</a>
+      <a data-slug="sip" onclick="activateTool('sip')"><span class="dot"></span> SIP Calculator</a>
+      <a data-slug="fd" onclick="activateTool('fd')"><span class="dot"></span> FD Calculator</a>
+      <a data-slug="rd" onclick="activateTool('rd')"><span class="dot"></span> RD Calculator</a>
+      <a data-slug="gst" onclick="activateTool('gst')"><span class="dot"></span> GST Calculator</a>
+      <a data-slug="percentage" onclick="activateTool('percentage')"><span class="dot"></span> Percentage</a>
+      <a data-slug="discount" onclick="activateTool('discount')"><span class="dot"></span> Discount</a>
+      <a data-slug="profit" onclick="activateTool('profit')"><span class="dot"></span> Profit &amp; Loss</a>
+      <a data-slug="margin" onclick="activateTool('margin')"><span class="dot"></span> Margin</a>
+      <a data-slug="inflation" onclick="activateTool('inflation')"><span class="dot"></span> Inflation</a>
+      <a data-slug="salary" onclick="activateTool('salary')"><span class="dot"></span> Salary Calculator</a>
+      <a data-slug="tax" onclick="activateTool('tax')"><span class="dot"></span> Income Tax</a>
+      <a data-slug="simple-interest" onclick="activateTool('simple-interest')"><span class="dot"></span> Simple Interest</a>
+      <a data-slug="compound-interest" onclick="activateTool('compound-interest')"><span class="dot"></span> Compound Interest</a>
+      <a data-slug="break-even" onclick="activateTool('break-even')"><span class="dot"></span> Break-even</a>
+      <a data-slug="budget" onclick="activateTool('budget')"><span class="dot"></span> Budget Planner</a>
+      <a data-slug="overtime" onclick="activateTool('overtime')"><span class="dot"></span> Overtime</a>
+    </nav>
+    <div class="hj-ad-box" id="sidebarAd" style="margin-top:16px;min-height:150px">Ad</div>
+  </aside>
+
+  <main class="hj-main" id="mainContent">
+    <!-- 1. EMI -->
+    <div id="panel-emi" class="hj-panel active">
+      <h1>EMI Calculator</h1>
+      <p class="lede">Calculate monthly loan EMI, total interest and total payment.</p>
+      <div class="hj-grid">
+        <div class="hj-field full"><label>What to calculate?</label>
+          <select id="emi-mode" onchange="renderEMIMode()">
+            <option value="findEMI">Find EMI (Loan, Rate, Tenure)</option>
+            <option value="findRate">Find Interest Rate (EMI, Loan, Tenure)</option>
+            <option value="findTenure">Find Tenure (EMI, Loan, Rate)</option>
+            <option value="findLoan">Find Loan Amount (EMI, Rate, Tenure)</option>
+          </select>
+        </div>
+        <div id="emi-fields" class="hj-grid" style="grid-column:1/-1;margin-bottom:0"></div>
+      </div>
+      <button class="hj-btn" onclick="calcEMI()">Calculate EMI</button>
+      <button class="hj-btn ghost" onclick="resetPanel('emi')">Reset</button>
+      <button class="hj-btn ghost" onclick="printResult('emi')">Download PDF</button>
+      <div class="hj-result" id="res-emi">
+        <div class="hj-result-layout">
+          <div id="emi-result-rows"></div>
+          <div class="hj-chart-wrap"><svg viewBox="0 0 42 42" id="emi-chart"></svg><div class="hj-legend" id="emi-legend"></div></div>
+        </div>
+      </div>
+      <div class="hj-info-block">
+        <h2>What is EMI?</h2>
+        <p>EMI (Equated Monthly Instalment) is the fixed amount you pay every month to repay a loan. It includes both principal and interest. Formula: EMI = P × r × (1+r)<sup>n</sup> / ((1+r)<sup>n</sup> − 1).</p>
+        <details><summary>How to use this calculator</summary><p>Enter your loan amount, the annual interest rate, and loan tenure. The chart shows how much you pay towards principal vs. interest.</p></details>
+      </div>
+    </div>
+
+    <!-- 2. SIP -->
+    <div id="panel-sip" class="hj-panel">
+      <h1>SIP Calculator</h1>
+      <p class="lede">Estimate future value of your monthly mutual fund SIP.</p>
+      <div class="hj-grid">
+        <div class="hj-field full"><label>Mode</label>
+          <select id="sip-mode" onchange="renderSIPMode()">
+            <option value="findFV">Find Maturity Value</option>
+            <option value="findSIP">Find Required Monthly SIP</option>
+          </select>
+        </div>
+        <div id="sip-fields" class="hj-grid" style="grid-column:1/-1;margin-bottom:0"></div>
+      </div>
+      <button class="hj-btn" onclick="calcSIP()">Calculate</button>
+      <button class="hj-btn ghost" onclick="resetPanel('sip')">Reset</button>
+      <button class="hj-btn ghost" onclick="printResult('sip')">Download PDF</button>
+      <div class="hj-result" id="res-sip">
+        <div class="hj-result-layout">
+          <div id="sip-result-rows"></div>
+          <div class="hj-chart-wrap"><svg viewBox="0 0 42 42" id="sip-chart"></svg><div class="hj-legend" id="sip-legend"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. FD -->
+    <div id="panel-fd" class="hj-panel">
+      <h1>FD Calculator</h1>
+      <p class="lede">Fixed deposit maturity.</p>
+      <div class="hj-grid">
+        <div class="hj-field"><label>Principal (₹)</label><input id="fd-p" type="number"></div>
+        <div class="hj-field"><label>Rate (%)</label><input id="fd-r" type="number"></div>
+        <div class="hj-field full"><label>Years</label><input id="fd-y" type="number"></div>
+      </div>
+      <button class="hj-btn" onclick="calcFD()">Calculate</button>
+      <button class="hj-btn ghost" onclick="resetPanel('fd')">Reset</button>
+      <button class="hj-btn ghost" onclick="printResult('fd')">Download PDF</button>
+      <div class="hj-result" id="res-fd">
+        <div class="hj-result-layout">
+          <div id="fd-result-rows"></div>
+          <div class="hj-chart-wrap"><svg viewBox="0 0 42 42" id="fd-chart"></svg><div class="hj-legend" id="fd-legend"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. RD -->
+    <div id="panel-rd" class="hj-panel">
+      <h1>RD Calculator</h1>
+      <p class="lede">Recurring deposit maturity.</p>
+      <div class="hj-grid">
+        <div class="hj-field"><label>Monthly (₹)</label><input id="rd-m" type="number"></div>
+        <div class="hj-field"><label>Rate (%)</label><input id="rd-r" type="number"></div>
+        <div class="hj-field full"><label>Months</label><input id="rd-mo" type="number"></div>
+      </div>
+      <button class="hj-btn" onclick="calcRD()">Calculate</button>
+      <button class="hj-btn ghost" onclick="resetPanel('rd')">Reset</button>
+      <button class="hj-btn ghost" onclick="printResult('rd')">Download PDF</button>
+      <div class="hj-result" id="res-rd">
+        <div class="hj-result-layout">
+          <div id="rd-result-rows"></div>
+          <div class="hj-chart-wrap"><svg viewBox="0 0 42 42" id="rd-chart"></svg><div class="hj-legend" id="rd-legend"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. GST -->
+    <div id="panel-gst" class="hj-panel">
+      <h1>GST Calculator</h1>
+      <p class="lede">Add or remove GST.</p>
+      <div class="hj-grid">
+        <div class="hj-field"><label>Amount (₹)</label><input id="gst-amt" type="number"></div>
+        <div class="hj-field"><label>GST Rate (%)</label><select id="gst-rate"><option>5</option><option>12</option><option selected>18</option><option>28</option></select></div>
+      </div>
+      <button class="hj-btn" onclick="calcGST()">Calculate</button>
+      <button class="hj-btn ghost" onclick="resetPanel('gst')">Reset</button>
+      <button class="hj-btn ghost" onclick="printResult('gst')">Download PDF</button>
+      <div class="hj-result" id="res-gst"><div id="gst-result-rows"></div></div>
+    </div>
+
+    <!-- 6. Percentage -->
+    <div id="panel-percentage" class="hj-panel">
+      <h1>Percentage Calculator</h1>
+      <p class="lede">Common percentage operations.</p>
+      <div class="hj-grid">
+        <div class="hj-field"><label>X% of Y</label><div style="display:flex;gap:8px"><input id="p1x" placeholder="X" type="number"><input id="p1y" placeholder="Y" type="number"></div></div>
+        <div class="hj-field"><label>X is what % of Y</label><div style="display:flex;gap:8px"><input id="p2x" placeholder="X" type="number"><input id="p2y" placeholder="Y" type="number"></div></div>
+        <div class="hj-field full"><label>Change from X to Y</label><div style="display:flex;gap:8px"><input id="p3x" placeholder="Old" type="number"><input id="p3y" placeholder="New" type="number"></div></div>
+      </div>
+      <button class="hj-btn" onclick="calcPct()">Calculate</button>
+      <button class="hj-btn ghost" onclick="resetPanel('percentage')">Reset</button>
+      <button class="hj-btn ghost" onclick="printResult('percentage')">Download PDF</button>
+      <div class="hj-result" id="res-percentage"><div id="pct-result-rows"></div></div>
+    </div>
+
+    <!-- 7. Discount -->
+    <div id="panel-discount" class="hj-panel">
+      <h1>Discount Calculator</h1>
+      <p class="lede">Find sale price or discount %.</p>
+      <div class="hj-grid">
+        <div class="hj-field"><label>MRP (₹)</label><input id="disc-mrp" type="number"></div>
+        <div class="hj-field"><label>Discount (%)</label><input id="disc-pct" type="number"></div>
+      </div>
+      <button class="hj-btn" onclick="calcDiscount()">Calculate</button>
+      <button class="hj-btn ghost" onclick="resetPanel('discount')">Reset</button>
+      <button class="hj-btn ghost" onclick="printResult('discount')">Download PDF</button>
+      <div class="hj-result" id="res-discount"><div id="disc-result-rows"></div></div>
+    </div>
+
+    <!-- 8. Profit & Loss -->
+    <div id="panel-profit" class="hj-panel">
+      <h1>Profit &amp; Loss</h1>
+      <p class="lede">Calculate from cost and selling price.</p>
+      <div class="hj-grid">
+        <div class="hj-field"><label>Cost Price (₹)</label><input id="pl-cp" type="number"></div>
+        <div class="hj-field"><label>Selling Price (₹)</label><input id="pl-sp" type="number"></div>
+      </div>
+      <button class="hj-btn" onclick="calcPL()">Calculate</button>
+      <button class="hj-btn ghost" onclick="resetPanel('profit')">Reset</button>
+      <button class="hj-btn ghost" onclick="printResult('profit')">Download PDF</button>
+      <div class="hj-result" id="res-profit"><div id="pl-result-rows"></div></div>
+    </div>
+
+    <!-- 9. Margin -->
+    <div id="panel-margin" class="hj-panel">
+      <h1>Margin Calculator</h1>
+      <p class="lede">Gross margin and markup.</p>
+      <div class="hj-grid">
+        <div class="hj-field"><label>Cost (₹)</label><input id="mg-cost" type="number"></div>
+        <div class="hj-field"><label>Selling (₹)</label><input id="mg-sell" type="number"></div>
+      </div>
+      <button class="hj-btn" onclick="calcMargin()">Calculate</button>
+      <button class="hj-btn ghost" onclick="resetPanel('margin')">Reset</button>
+      <button class="hj-btn ghost" onclick="printResult('margin')">Download PDF</button>
+      <div class="hj-result" id="res-margin"><div id="mg-result-rows"></div></div>
+    </div>
+
+    <!-- 10. Inflation -->
+    <div id="panel-inflation" class="hj-panel">
+      <h1>Inflation Calculator</h1>
+      <p class="lede">Purchasing power over time.</p>
+      <div class="hj-grid">
+        <div class="hj-field"><label>Amount (₹)</label><input id="inf-amt" type="number"></div>
+        <div class="hj-field"><label>Inflation (%)</label><input id="inf-rate" type="number"></div>
+        <div class="hj-field full"><label>Years</label><input id="inf-y" type="number"></div>
+      </div>
+      <button class="hj-btn" onclick="calcInflation()">Calculate</button>
+      <button class="hj-btn ghost" onclick="resetPanel('inflation')">Reset</button>
+      <button class="hj-btn ghost" onclick="printResult('inflation')">Download PDF</button>
+      <div class="hj-result" id="res-inflation"><div id="inf-result-rows"></div></div>
+    </div>
+
+    <!-- 11. Salary -->
+    <div id="panel-salary" class="hj-panel">
+      <h1>Salary Calculator</h1>
+      <p class="lede">CTC to in-hand estimate.</p>
+      <div class="hj-grid">
+        <div class="hj-field full"><label>Annual CTC (₹)</label><input id="sal-ctc" type="number"></div>
+      </div>
+      <button class="hj-btn" onclick="calcSalary()">Calculate</button>
+      <button class="hj-btn ghost" onclick="resetPanel('salary')">Reset</button>
+      <button class="hj-btn ghost" onclick="printResult('salary')">Download PDF</button>
+      <div class="hj-result" id="res-salary">
+        <div class="hj-result-layout">
+          <div id="sal-result-rows"></div>
+          <div class="hj-chart-wrap"><svg viewBox="0 0 42 42" id="sal-chart"></svg><div class="hj-legend" id="sal-legend"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 12. Tax -->
+    <div id="panel-tax" class="hj-panel">
+      <h1>Income Tax</h1>
+      <p class="lede">New regime tax estimate.</p>
+      <div class="hj-grid">
+        <div class="hj-field full"><label>Annual Income (₹)</label><input id="tax-inc" type="number"></div>
+      </div>
+      <button class="hj-btn" onclick="calcTax()">Calculate</button>
+      <button class="hj-btn ghost" onclick="resetPanel('tax')">Reset</button>
+      <button class="hj-btn ghost" onclick="printResult('tax')">Download PDF</button>
+      <div class="hj-result" id="res-tax"><div id="tax-result-rows"></div></div>
+    </div>
+
+    <!-- 13. Simple Interest -->
+    <div id="panel-simple-interest" class="hj-panel">
+      <h1>Simple Interest</h1>
+      <p class="lede">SI calculation.</p>
+      <div class="hj-grid">
+        <div class="hj-field"><label>Principal (₹)</label><input id="si-p" type="number"></div>
+        <div class="hj-field"><label>Rate (%)</label><input id="si-r" type="number"></div>
+        <div class="hj-field full"><label>Time (Years)</label><input id="si-t" type="number"></div>
+      </div>
+      <button class="hj-btn" onclick="calcSI()">Calculate</button>
+      <button class="hj-btn ghost" onclick="resetPanel('simple-interest')">Reset</button>
+      <button class="hj-btn ghost" onclick="printResult('simple-interest')">Download PDF</button>
+      <div class="hj-result" id="res-simple-interest"><div id="si-result-rows"></div></div>
+    </div>
+
+    <!-- 14. Compound Interest -->
+    <div id="panel-compound-interest" class="hj-panel">
+      <h1>Compound Interest</h1>
+      <p class="lede">CI calculation.</p>
+      <div class="hj-grid">
+        <div class="hj-field"><label>Principal (₹)</label><input id="ci-p" type="number"></div>
+        <div class="hj-field"><label>Rate (%)</label><input id="ci-r" type="number"></div>
+        <div class="hj-field full"><label>Years</label><input id="ci-t" type="number"></div>
+      </div>
+      <button class="hj-btn" onclick="calcCI()">Calculate</button>
+      <button class="hj-btn ghost" onclick="resetPanel('compound-interest')">Reset</button>
+      <button class="hj-btn ghost" onclick="printResult('compound-interest')">Download PDF</button>
+      <div class="hj-result" id="res-compound-interest"><div id="ci-result-rows"></div></div>
+    </div>
+
+    <!-- 15. Break-even -->
+    <div id="panel-break-even" class="hj-panel">
+      <h1>Break-even Calculator</h1>
+      <p class="lede">Units needed to break even.</p>
+      <div class="hj-grid">
+        <div class="hj-field"><label>Fixed Costs (₹)</label><input id="be-fc" type="number"></div>
+        <div class="hj-field"><label>Selling Price (₹)</label><input id="be-sp" type="number"></div>
+        <div class="hj-field full"><label>Variable Cost/Unit (₹)</label><input id="be-vc" type="number"></div>
+      </div>
+      <button class="hj-btn" onclick="calcBE()">Calculate</button>
+      <button class="hj-btn ghost" onclick="resetPanel('break-even')">Reset</button>
+      <button class="hj-btn ghost" onclick="printResult('break-even')">Download PDF</button>
+      <div class="hj-result" id="res-break-even"><div id="be-result-rows"></div></div>
+    </div>
+
+    <!-- 16. Budget -->
+    <div id="panel-budget" class="hj-panel">
+      <h1>Budget Planner</h1>
+      <p class="lede">50/30/20 Rule.</p>
+      <div class="hj-grid">
+        <div class="hj-field full"><label>Monthly Income (₹)</label><input id="bud-inc" type="number"></div>
+      </div>
+      <button class="hj-btn" onclick="calcBudget()">Calculate</button>
+      <button class="hj-btn ghost" onclick="resetPanel('budget')">Reset</button>
+      <button class="hj-btn ghost" onclick="printResult('budget')">Download PDF</button>
+      <div class="hj-result" id="res-budget"><div id="bud-result-rows"></div></div>
+    </div>
+
+    <!-- 17. Overtime -->
+    <div id="panel-overtime" class="hj-panel">
+      <h1>Overtime Calculator</h1>
+      <p class="lede">OT pay from hourly rate.</p>
+      <div class="hj-grid">
+        <div class="hj-field"><label>Hourly Rate (₹)</label><input id="ot-rate" type="number"></div>
+        <div class="hj-field"><label>OT Hours</label><input id="ot-hrs" type="number"></div>
+        <div class="hj-field full"><label>Multiplier (e.g. 1.5)</label><input id="ot-mult" type="number" value="1.5"></div>
+      </div>
+      <button class="hj-btn" onclick="calcOT()">Calculate</button>
+      <button class="hj-btn ghost" onclick="resetPanel('overtime')">Reset</button>
+      <button class="hj-btn ghost" onclick="printResult('overtime')">Download PDF</button>
+      <div class="hj-result" id="res-overtime"><div id="ot-result-rows"></div></div>
+    </div>
+
+    <!-- In-Content Ad -->
+    <div class="hj-ad"><div class="hj-ad-box" id="inContentAd">Advertisement — In-Content Banner</div></div>
+  </main>
+</div>
+
+<div class="hj-ad"><div class="hj-ad-box" id="footerAd">Advertisement — Footer Banner</div></div>
+
+<footer class="hj-footer">
+  <div class="hj-footer-inner">
+    <div>
+      <div class="hj-brand" style="margin-bottom:16px"><span class="hj-brand-mark">H</span><span id="siteNameFooter">HisaabJodo</span></div>
+      <p style="font-size:14px;color:var(--muted);margin:0" id="siteDesc">Free finance and utility tools.</p>
+      <div class="hj-social" id="footerSocial"></div>
+    </div>
+    <div>
+      <h4>Popular Tools</h4>
+      <ul><li><a onclick="activateTool('emi'); scrollToTools()">EMI Calculator</a></li><li><a onclick="activateTool('sip'); scrollToTools()">SIP Calculator</a></li><li><a onclick="activateTool('gst'); scrollToTools()">GST Calculator</a></li><li><a onclick="activateTool('tax'); scrollToTools()">Income Tax</a></li></ul>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <ul><li><a onclick="openLegal('about')">About Us</a></li><li><a onclick="openLegal('contact')">Contact</a></li><li><a onclick="openLegal('privacy')">Privacy Policy</a></li><li><a onclick="openLegal('terms')">Terms of Service</a></li></ul>
+    </div>
+    <div>
+      <h4>Connect</h4>
+      <ul><li><a href="#">Subscribe to Newsletter</a></li></ul>
+    </div>
+  </div>
+  <div class="hj-footer-bottom">
+    <span id="footerText">© 2026 HisaabJodo. All rights reserved.</span>
+  </div>
+</footer>
+
+<div class="hj-legal-modal" id="legalModal">
+  <div class="hj-legal-box">
+    <button class="hj-close" onclick="document.getElementById('legalModal').classList.remove('show')">×</button>
+    <h2 id="legalTitle">Loading...</h2>
+    <div id="legalContent" style="font-size:14px;line-height:1.7;color:var(--ink-soft)"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+  const SUPABASE_URL = "https://qwxmjpfzjvrcuczjyiep.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_lxUa1oNtULOM2glD-2DrPw_hLxMFuvW"; 
+  
+  let sb = null;
+  const fmtINR = n => (!isFinite(n) || isNaN(n)) ? "—" : "₹" + Math.round(n).toLocaleString("en-IN");
+  const fmtPct = n => (isFinite(n) ? n.toFixed(2) + "%" : "—");
+  const num = id => parseFloat(document.getElementById(id).value) || 0;
+  const show = id => document.getElementById(id).classList.add("show");
+  const hide = id => document.getElementById(id).classList.remove("show");
+  function resetPanel(tool) { document.querySelectorAll(`#panel-${tool} input`).forEach(i => i.value = ""); hide(`res-${tool}`); }
+  
+  function scrollToTools() {
+    document.getElementById('tools').scrollIntoView({behavior:'smooth'});
+  }
+
+  async function init() {
+    if (!window.supabase || SUPABASE_ANON_KEY === "YOUR_SUPABASE_ANON_KEY_HERE") return;
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    
+    // Load Settings
+    const { data: settings } = await sb.from("settings").select("*");
+    if (settings) {
+      const map = {}; settings.forEach(s => map[s.key] = s.value);
+      if (map.site_name) { document.getElementById("siteNameTxt").textContent = map.site_name; document.getElementById("siteNameFooter").textContent = map.site_name; document.title = map.site_name + " — Free Tools"; }
+      if (map.footer_text) document.getElementById("footerText").textContent = map.footer_text;
+      if (map.site_description) document.getElementById("siteDesc").textContent = map.site_description;
+    }
+
+    // Load Ads
+    const { data: ads } = await sb.from("ads").select("*").eq("active", true).order("sort_order");
+    if (ads) {
+      ads.forEach(ad => {
+        let html = ad.type === "image" ? `<a href="#"><img src="${ad.code}" alt="Ad"></a>` : ad.code;
+        if (ad.slot === "top") document.getElementById("topAd").innerHTML = html;
+        if (ad.slot === "sidebar-top") document.getElementById("sidebarAd").innerHTML = html;
+        if (ad.slot === "in-content") document.getElementById("inContentAd").innerHTML = html;
+        if (ad.slot === "footer") document.getElementById("footerAd").innerHTML = html;
+      });
+    }
+
+    // Load Social
+    const { data: social } = await sb.from("social").select("*").order("sort_order");
+    if (social) {
+      const icons = { facebook:"f", instagram:"📷", twitter:"𝕏", youtube:"▶", linkedin:"in", telegram:"✈", whatsapp:"💬" };
+      document.getElementById("footerSocial").innerHTML = social.map(s => `<a href="${s.url}" target="_blank" title="${s.platform}">${icons[s.platform] || '🔗'}</a>`).join("");
+    }
+
+    renderEMIMode(); renderSIPMode();
+    const hash = window.location.hash.replace("#","") || "emi";
+    activateTool(hash);
+  }
+
+  function activateTool(slug) {
+    document.querySelectorAll(".hj-panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".hj-tool-nav a").forEach(a => a.classList.remove("active"));
+    const panel = document.getElementById("panel-" + slug);
+    const nav = document.querySelector(`.hj-tool-nav a[data-slug="${slug}"]`);
+    if (panel) panel.classList.add("active");
+    if (nav) nav.classList.add("active");
+    history.replaceState(null, null, "#" + slug);
+  }
+
+  function toggleDark() {
+    document.documentElement.classList.toggle("dark");
+    const isDark = document.documentElement.classList.contains("dark");
+    localStorage.setItem("theme", isDark ? "dark" : "light");
+    document.getElementById("themeToggle").textContent = isDark ? "☀️" : "🌙";
+  }
+  
+  if (localStorage.getItem("theme") === "dark" || (!localStorage.getItem("theme") && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+    document.documentElement.classList.add("dark");
+    document.getElementById("themeToggle").textContent = "☀️";
+  }
+
+  function filterTools() {
+    const q = document.getElementById("toolSearch").value.toLowerCase();
+    document.querySelectorAll(".hj-tool-nav a").forEach(a => {
+      a.style.display = a.textContent.toLowerCase().includes(q) ? "flex" : "none";
+    });
+  }
+
+  function drawDonut(svgId, legendId, segments) {
+    const svg = document.getElementById(svgId); const legend = document.getElementById(legendId);
+    if (!svg || !legend) return;
+    const total = segments.reduce((s, x) => s + Math.max(0, x.value), 0);
+    if (!total) { svg.innerHTML = ""; legend.innerHTML = ""; return; }
+    const cx = 21, cy = 21, r = 15.9155, C = 2 * Math.PI * r; let offset = 0;
+    svg.innerHTML = "";
+    segments.forEach(seg => {
+      const v = Math.max(0, seg.value); if (v === 0) return;
+      const dash = (v / total) * C;
+      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute("cx", cx); circle.setAttribute("cy", cy); circle.setAttribute("r", r);
+      circle.setAttribute("fill", "transparent"); circle.setAttribute("stroke", seg.color);
+      circle.setAttribute("stroke-width", "6"); circle.setAttribute("stroke-dasharray", `${dash} ${C - dash}`);
+      circle.setAttribute("stroke-dashoffset", -offset); circle.setAttribute("transform", `rotate(-90 ${cx} ${cy})`);
+      svg.appendChild(circle); offset += dash;
+    });
+    legend.innerHTML = segments.filter(s => s.value > 0).map(s => `<div class="hj-legend-item"><span class="hj-legend-dot" style="background:${s.color}"></span><span class="hj-legend-label">${s.label}</span><span class="hj-legend-value">${fmtINR(s.value)}</span></div>`).join("");
+  }
+
+  function printResult(tool) {
+    const res = document.getElementById("res-" + tool);
+    if (!res || !res.classList.contains("show")) return alert("Calculate first.");
+    const w = window.open("", "_blank");
+    w.document.write(`<html><head><title>Result</title><style>body{font-family:sans-serif;padding:40px;max-width:600px;margin:auto}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #ddd}</style></head><body><h1>Calculation Result</h1><table><tbody>${res.querySelector(".hj-result-layout").innerHTML.replace(/<svg.*?<\/svg>/g, "").replace(/class="hj-legend"/g, "")}</tbody></table></body></html>`);
+    w.document.close(); w.print();
+  }
+
+  async function openLegal(slug) {
+    if (!sb) return;
+    document.getElementById("legalTitle").textContent = "Loading...";
+    document.getElementById("legalContent").innerHTML = "";
+    document.getElementById("legalModal").classList.add("show");
+    const { data } = await sb.from("legal_pages").select("*").eq("slug", slug).single();
+    if (data) {
+      document.getElementById("legalTitle").textContent = data.title;
+      document.getElementById("legalContent").innerHTML = data.content;
+    } else {
+      document.getElementById("legalContent").innerHTML = "<p>Content not found.</p>";
+    }
+  }
+
+  // --- TOOLS LOGIC (Same as before, no changes needed) ---
+  function renderEMIMode() {
+    const mode = document.getElementById("emi-mode").value; const box = document.getElementById("emi-fields");
+    if (mode === "findEMI") box.innerHTML = `<div class="hj-field full"><label>Loan Amount (₹)</label><input id="emi-principal" type="number"></div><div class="hj-field"><label>Rate (%)</label><input id="emi-rate" type="number"></div><div class="hj-field"><label>Tenure (Years)</label><input id="emi-years" type="number"></div>`;
+    else if (mode === "findRate") box.innerHTML = `<div class="hj-field full"><label>Loan Amount (₹)</label><input id="emi-principal" type="number"></div><div class="hj-field"><label>EMI (₹)</label><input id="emi-emi" type="number"></div><div class="hj-field"><label>Tenure (Years)</label><input id="emi-years" type="number"></div>`;
+    else if (mode === "findTenure") box.innerHTML = `<div class="hj-field full"><label>Loan Amount (₹)</label><input id="emi-principal" type="number"></div><div class="hj-field"><label>EMI (₹)</label><input id="emi-emi" type="number"></div><div class="hj-field"><label>Rate (%)</label><input id="emi-rate" type="number"></div>`;
+    else if (mode === "findLoan") box.innerHTML = `<div class="hj-field full"><label>EMI (₹)</label><input id="emi-emi" type="number"></div><div class="hj-field"><label>Rate (%)</label><input id="emi-rate" type="number"></div><div class="hj-field"><label>Tenure (Years)</label><input id="emi-years" type="number"></div>`;
+    hide("res-emi");
+  }
+  function calcEMI() {
+    const mode = document.getElementById("emi-mode").value; let rows = [], chart = [];
+    if (mode === "findEMI") {
+      const P = num("emi-principal"), r = num("emi-rate")/1200, n = num("emi-years")*12;
+      if(!P||!r||!n) return alert("Fill all fields.");
+      const emi = P * r * Math.pow(1+r, n) / (Math.pow(1+r, n) - 1);
+      rows = [["Monthly EMI", fmtINR(emi), "big"], ["Principal", fmtINR(P)], ["Total Interest", fmtINR(emi*n - P)], ["Total Payment", fmtINR(emi*n)]];
+      chart = [{label:"Principal", value:P, color:"#0b6b53"}, {label:"Interest", value:emi*n-P, color:"#d97706"}];
+    } else if (mode === "findRate") {
+      const P = num("emi-principal"), emi = num("emi-emi"), n = num("emi-years")*12;
+      if(!P||!emi||!n) return alert("Fill all fields.");
+      let lo=0, hi=1; for(let i=0;i<100;i++){ const mid=(lo+hi)/2; const v = mid===0 ? P/n : P*mid*Math.pow(1+mid,n)/(Math.pow(1+mid,n)-1); if(v>emi) hi=mid; else lo=mid; }
+      const rate = ((lo+hi)/2)*1200;
+      rows = [["Interest Rate", fmtPct(rate), "big"], ["Monthly EMI", fmtINR(emi)], ["Total Interest", fmtINR(emi*n-P)]];
+      chart = [{label:"Principal", value:P, color:"#0b6b53"}, {label:"Interest", value:emi*n-P, color:"#d97706"}];
+    } else if (mode === "findTenure") {
+      const P = num("emi-principal"), emi = num("emi-emi"), rate = num("emi-rate")/1200;
+      if(!P||!emi||!rate) return alert("Fill all fields.");
+      const inner = 1 - (P * rate) / emi; if(inner<=0) return alert("EMI too small.");
+      const n = -Math.log(inner)/Math.log(1+rate);
+      rows = [["Tenure", `${(n/12).toFixed(2)} yrs (${Math.round(n)} mos)`, "big"], ["Monthly EMI", fmtINR(emi)], ["Total Payment", fmtINR(emi*n)]];
+      chart = [{label:"Principal", value:P, color:"#0b6b53"}, {label:"Interest", value:emi*n-P, color:"#d97706"}];
+    } else if (mode === "findLoan") {
+      const emi = num("emi-emi"), rate = num("emi-rate")/1200, n = num("emi-years")*12;
+      if(!emi||!rate||!n) return alert("Fill all fields.");
+      const P = emi * (Math.pow(1+rate, n) - 1) / (rate * Math.pow(1+rate, n));
+      rows = [["Loan Amount", fmtINR(P), "big"], ["Monthly EMI", fmtINR(emi)], ["Total Interest", fmtINR(emi*n-P)]];
+      chart = [{label:"Principal", value:P, color:"#0b6b53"}, {label:"Interest", value:emi*n-P, color:"#d97706"}];
+    }
+    document.getElementById("emi-result-rows").innerHTML = rows.map(([l, v, c]) => `<div class="row"><span>${l}</span><strong class="${c||''}">${v}</strong></div>`).join("");
+    drawDonut("emi-chart", "emi-legend", chart); show("res-emi");
+  }
+
+  function renderSIPMode() {
+    const mode = document.getElementById("sip-mode").value; const box = document.getElementById("sip-fields");
+    if (mode === "findFV") box.innerHTML = `<div class="hj-field"><label>Monthly SIP (₹)</label><input id="sip-amount" type="number"></div><div class="hj-field"><label>Return (%)</label><input id="sip-rate" type="number"></div><div class="hj-field full"><label>Years</label><input id="sip-years" type="number"></div>`;
+    else box.innerHTML = `<div class="hj-field"><label>Target (₹)</label><input id="sip-target" type="number"></div><div class="hj-field"><label>Return (%)</label><input id="sip-rate" type="number"></div><div class="hj-field full"><label>Years</label><input id="sip-years" type="number"></div>`;
+    hide("res-sip");
+  }
+  function calcSIP() {
+    const mode = document.getElementById("sip-mode").value; let rows = [], chart = [];
+    if (mode === "findFV") {
+      const P = num("sip-amount"), i = num("sip-rate")/1200, n = num("sip-years")*12;
+      if(!P||!i||!n) return alert("Fill all fields.");
+      const fv = P * ((Math.pow(1+i, n) - 1) / i) * (1+i);
+      rows = [["Maturity Value", fmtINR(fv), "big"], ["Invested Amount", fmtINR(P*n)], ["Estimated Returns", fmtINR(fv-P*n)]];
+      chart = [{label:"Invested", value:P*n, color:"#0b6b53"}, {label:"Returns", value:fv-P*n, color:"#0ea5a3"}];
+    } else {
+      const target = num("sip-target"), i = num("sip-rate")/1200, n = num("sip-years")*12;
+      if(!target||!i||!n) return alert("Fill all fields.");
+      const P = target * i / ((Math.pow(1+i, n) - 1) * (1+i));
+      rows = [["Required SIP", fmtINR(P), "big"], ["Total Invested", fmtINR(P*n)], ["Target Value", fmtINR(target)]];
+      chart = [{label:"Invested", value:P*n, color:"#0b6b53"}, {label:"Returns", value:target-P*n, color:"#0ea5a3"}];
+    }
+    document.getElementById("sip-result-rows").innerHTML = rows.map(([l, v, c]) => `<div class="row"><span>${l}</span><strong class="${c||''}">${v}</strong></div>`).join("");
+    drawDonut("sip-chart", "sip-legend", chart); show("res-sip");
+  }
+
+  function calcFD() {
+    const P = num("fd-p"), r = num("fd-r")/100, t = num("fd-y");
+    if(!P||!r||!t) return alert("Fill all fields.");
+    const A = P * Math.pow(1 + r/4, 4*t);
+    document.getElementById("fd-result-rows").innerHTML = `<div class="row"><span>Maturity Amount</span><strong class="big">${fmtINR(A)}</strong></div><div class="row"><span>Principal</span><strong>${fmtINR(P)}</strong></div><div class="row"><span>Interest Earned</span><strong>${fmtINR(A-P)}</strong></div>`;
+    drawDonut("fd-chart", "fd-legend", [{label:"Principal", value:P, color:"#0b6b53"}, {label:"Interest", value:A-P, color:"#d97706"}]);
+    show("res-fd");
+  }
+
+  function calcRD() {
+    const P = num("rd-m"), r = num("rd-r")/400, m = num("rd-mo");
+    if(!P||!r||!m) return alert("Fill all fields.");
+    let mat = 0; for(let k=0;k<m;k++) mat += P * Math.pow(1+r, (m-k)/3);
+    document.getElementById("rd-result-rows").innerHTML = `<div class="row"><span>Maturity Amount</span><strong class="big">${fmtINR(mat)}</strong></div><div class="row"><span>Total Deposited</span><strong>${fmtINR(P*m)}</strong></div><div class="row"><span>Interest</span><strong>${fmtINR(mat-P*m)}</strong></div>`;
+    drawDonut("rd-chart", "rd-legend", [{label:"Deposited", value:P*m, color:"#0b6b53"}, {label:"Interest", value:mat-P*m, color:"#d97706"}]);
+    show("res-rd");
+  }
+
+  function calcGST() {
+    const amt = num("gst-amt"), rate = parseFloat(document.getElementById("gst-rate").value);
+    if(!amt) return alert("Enter amount.");
+    const gst = amt * rate / 100;
+    document.getElementById("gst-result-rows").innerHTML = `<div class="row"><span>Base Amount</span><strong>${fmtINR(amt)}</strong></div><div class="row"><span>CGST (${rate/2}%)</span><strong>${fmtINR(gst/2)}</strong></div><div class="row"><span>SGST (${rate/2}%)</span><strong>${fmtINR(gst/2)}</strong></div><div class="row"><span>Total GST</span><strong>${fmtINR(gst)}</strong></div><div class="row"><span>Total Amount</span><strong class="big">${fmtINR(amt+gst)}</strong></div>`;
+    show("res-gst");
+  }
+
+  function calcPct() {
+    const x1=num("p1x"),y1=num("p1y"),x2=num("p2x"),y2=num("p2y"),x3=num("p3x"),y3=num("p3y");
+    document.getElementById("pct-result-rows").innerHTML = `
+      <div class="row"><span>X% of Y</span><strong>${y1 ? (x1*y1/100).toFixed(2) : '—'}</strong></div>
+      <div class="row"><span>X is what % of Y</span><strong>${y2 ? ((x2/y2)*100).toFixed(2)+'%' : '—'}</strong></div>
+      <div class="row"><span>Change</span><strong>${x3 ? (((y3-x3)/x3)*100).toFixed(2)+'%' : '—'}</strong></div>`;
+    show("res-percentage");
+  }
+
+  function calcDiscount() {
+    const mrp = num("disc-mrp"), pct = num("disc-pct");
+    if(!mrp) return alert("Enter MRP.");
+    const save = mrp * pct / 100;
+    document.getElementById("disc-result-rows").innerHTML = `<div class="row"><span>Final Price</span><strong class="big">${fmtINR(mrp-save)}</strong></div><div class="row"><span>You Save</span><strong>${fmtINR(save)}</strong></div>`;
+    show("res-discount");
+  }
+
+  function calcPL() {
+    const cp=num("pl-cp"), sp=num("pl-sp");
+    if(!cp) return alert("Enter cost.");
+    const diff = sp-cp, status = diff>=0 ? "Profit" : "Loss";
+    document.getElementById("pl-result-rows").innerHTML = `<div class="row"><span>${status}</span><strong class="big">${fmtINR(Math.abs(diff))}</strong></div><div class="row"><span>${status} %</span><strong>${fmtPct(Math.abs(diff/cp*100))}</strong></div>`;
+    show("res-profit");
+  }
+
+  function calcMargin() {
+    const cost=num("mg-cost"), sell=num("mg-sell");
+    if(!cost||!sell) return alert("Fill both fields.");
+    const profit = sell-cost, margin = (profit/sell)*100;
+    document.getElementById("mg-result-rows").innerHTML = `<div class="row"><span>Gross Margin</span><strong class="big">${fmtPct(margin)}</strong></div><div class="row"><span>Markup</span><strong>${fmtPct(profit/cost*100)}</strong></div><div class="row"><span>Profit</span><strong>${fmtINR(profit)}</strong></div>`;
+    show("res-margin");
+  }
+
+  function calcInflation() {
+    const amt=num("inf-amt"), r=num("inf-rate")/100, y=num("inf-y");
+    if(!amt||!r||!y) return alert("Fill all fields.");
+    const future = amt * Math.pow(1+r, y);
+    document.getElementById("inf-result-rows").innerHTML = `<div class="row"><span>Future Cost</span><strong class="big">${fmtINR(future)}</strong></div><div class="row"><span>Extra Needed</span><strong>${fmtINR(future-amt)}</strong></div>`;
+    show("res-inflation");
+  }
+
+  function calcSalary() {
+    const ctc = num("sal-ctc"); if(!ctc) return alert("Enter CTC.");
+    const basic = ctc * 0.5, pf = basic * 0.12, gross = ctc - pf;
+    const taxable = Math.max(0, gross - 50000);
+    const tax = computeTax(taxable);
+    const annual = gross - tax;
+    document.getElementById("sal-result-rows").innerHTML = `<div class="row"><span>Monthly In-hand</span><strong class="big">${fmtINR(annual/12)}</strong></div><div class="row"><span>Annual Take-home</span><strong>${fmtINR(annual)}</strong></div><div class="row"><span>Estimated Tax</span><strong>${fmtINR(tax)}</strong></div>`;
+    drawDonut("sal-chart", "sal-legend", [{label:"Take-home", value:annual, color:"#0b6b53"}, {label:"Tax", value:tax, color:"#b42318"}, {label:"PF", value:pf, color:"#d97706"}]);
+    show("res-salary");
+  }
+
+  function computeTax(income) {
+    const slabs = [[300000,0],[700000,0.05],[1000000,0.10],[1200000,0.15],[1500000,0.20],[Infinity,0.30]];
+    let tax=0, prev=0;
+    for(const [limit, rate] of slabs) { if(income>prev) { tax += (Math.min(income,limit)-prev)*rate; prev=limit; } else break; }
+    if(income<=700000) tax=0;
+    return tax * 1.04;
+  }
+  
+  function calcTax() {
+    const inc = num("tax-inc"); if(!inc) return alert("Enter income.");
+    const taxable = Math.max(0, inc-50000), total = computeTax(taxable);
+    document.getElementById("tax-result-rows").innerHTML = `<div class="row"><span>Total Tax</span><strong class="big">${fmtINR(total)}</strong></div><div class="row"><span>Taxable Income</span><strong>${fmtINR(taxable)}</strong></div><div class="row"><span>Effective Rate</span><strong>${fmtPct(total/inc*100)}</strong></div>`;
+    show("res-tax");
+  }
+
+  function calcSI() {
+    const P=num("si-p"), r=num("si-r"), t=num("si-t");
+    if(!P||!r||!t) return alert("Fill all fields.");
+    const si = P*r*t/100;
+    document.getElementById("si-result-rows").innerHTML = `<div class="row"><span>Interest</span><strong class="big">${fmtINR(si)}</strong></div><div class="row"><span>Total Amount</span><strong>${fmtINR(P+si)}</strong></div>`;
+    show("res-simple-interest");
+  }
+
+  function calcCI() {
+    const P=num("ci-p"), r=num("ci-r")/100, t=num("ci-t");
+    if(!P||!r||!t) return alert("Fill all fields.");
+    const A = P * Math.pow(1+r, t);
+    document.getElementById("ci-result-rows").innerHTML = `<div class="row"><span>Maturity Amount</span><strong class="big">${fmtINR(A)}</strong></div><div class="row"><span>Interest</span><strong>${fmtINR(A-P)}</strong></div>`;
+    show("res-compound-interest");
+  }
+
+  function calcBE() {
+    const fc=num("be-fc"), sp=num("be-sp"), vc=num("be-vc");
+    if(!fc||!sp||!vc) return alert("Fill all fields.");
+    const units = Math.ceil(fc / (sp-vc));
+    document.getElementById("be-result-rows").innerHTML = `<div class="row"><span>Break-even Units</span><strong class="big">${units}</strong></div><div class="row"><span>Break-even Revenue</span><strong>${fmtINR(units*sp)}</strong></div>`;
+    show("res-break-even");
+  }
+
+  function calcBudget() {
+    const inc = num("bud-inc"); if(!inc) return alert("Enter income.");
+    document.getElementById("bud-result-rows").innerHTML = `<div class="row"><span>Needs (50%)</span><strong class="big">${fmtINR(inc*0.5)}</strong></div><div class="row"><span>Wants (30%)</span><strong>${fmtINR(inc*0.3)}</strong></div><div class="row"><span>Savings (20%)</span><strong>${fmtINR(inc*0.2)}</strong></div>`;
+    show("res-budget");
+  }
+
+  function calcOT() {
+    const rate=num("ot-rate"), hrs=num("ot-hrs"), mult=num("ot-mult");
+    if(!rate||!hrs) return alert("Fill required fields.");
+    const pay = rate * hrs * (mult||1.5);
+    document.getElementById("ot-result-rows").innerHTML = `<div class="row"><span>Overtime Pay</span><strong class="big">${fmtINR(pay)}</strong></div>`;
+    show("res-overtime");
+  }
+
+  window.addEventListener("load", init);
+</script>
+</body>
+</html>
